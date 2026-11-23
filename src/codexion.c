@@ -3,15 +3,13 @@
 /*                                                        :::      ::::::::   */
 /*   codexion.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: joamoren <joamoren@student.42.fr>          +#+  +:+       +#+        */
+/*   By: joaorosa <joaorosa@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/09 12:00:00 by joamoren          #+#    #+#             */
-/*   Updated: 2026/11/22 15:00:00 by joamoren         ###   ########.fr       */
+/*   Updated: 2026/11/23 00:12:33 by joaorosa         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-//boundary with the outside world: parse and validate the arguments, then
-//hand them to the simulation. no concurrency logic lives here
 #include <stdlib.h>
 #include "codexion.h"
 #include "programmer/programmer.h"

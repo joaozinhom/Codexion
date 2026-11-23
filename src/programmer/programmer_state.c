@@ -56,9 +56,15 @@ int	compiles_done(t_simulation *simulation, t_programmer *programmer)
 void	log_event(t_simulation *simulation, int programmer_id,
 		const char *event)
 {
+	pthread_mutex_lock(&simulation->state_mutex);
+	if (simulation->stopped)
+	{
+		pthread_mutex_unlock(&simulation->state_mutex);
+		return ;
+	}
 	pthread_mutex_lock(&simulation->log_mutex);
 	printf("%ld %d %s\n", current_time_ms() - simulation->start_time_ms,
 		programmer_id, event);
-	fflush(stdout);
 	pthread_mutex_unlock(&simulation->log_mutex);
+	pthread_mutex_unlock(&simulation->state_mutex);
 }

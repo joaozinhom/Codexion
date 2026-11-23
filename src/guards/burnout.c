@@ -72,10 +72,14 @@ static void	stop_after_burnout(t_simulation *simulation,
 	pthread_mutex_lock(&simulation->log_mutex);
 	printf("%ld %d burned out\n", deadline - simulation->start_time_ms,
 		simulation->burnout_programmer_id);
-	fflush(stdout);
 	pthread_mutex_unlock(&simulation->log_mutex);
 	simulation_signal_stop(simulation);
 }
+
+//burn only when strictly past the deadline: a coder whose compile starts
+//exactly at last_compile_start + time_to_burnout is still within budget.
+//the monitor re-arms its wait for deadline + 1 so a grant landing on the
+//deadline always gets evaluated before the verdict
 
 static int	monitor_step(t_simulation *simulation)
 {
@@ -88,12 +92,12 @@ static int	monitor_step(t_simulation *simulation)
 	programmer_index = find_next_deadline(simulation, &deadline);
 	if (programmer_index < 0)
 		return (0);
-	if (current_time_ms() >= deadline)
+	if (current_time_ms() > deadline)
 	{
 		stop_after_burnout(simulation, programmer_index, deadline);
 		return (1);
 	}
-	wait_until = milliseconds_to_timespec(deadline);
+	wait_until = milliseconds_to_timespec(deadline + 1);
 	pthread_cond_timedwait(&simulation->state_changed,
 		&simulation->state_mutex, &wait_until);
 	return (0);

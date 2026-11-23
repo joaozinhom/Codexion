@@ -11,8 +11,9 @@
 /* ************************************************************************** */
 
 //the scheduler thread owns the request heap and grants both dongles
-//atomically per queue top: strict order, head-of-line blocking
+//atomically per request, in priority order
 
+#include <limits.h>
 #include "../codexion.h"
 #include "scheduler.h"
 
@@ -31,6 +32,20 @@ void	request_dongles(t_simulation *simulation, int programmer_index)
 	heap_push(&simulation->scheduler, request);
 	pthread_cond_signal(&simulation->scheduler.cond);
 	pthread_mutex_unlock(&simulation->scheduler.mutex);
+}
+
+void	wait_for_slot(t_scheduler *scheduler, long wait_until_ms)
+{
+	struct timespec	wait_until;
+
+	if (wait_until_ms == LONG_MAX)
+		pthread_cond_wait(&scheduler->cond, &scheduler->mutex);
+	else
+	{
+		wait_until = milliseconds_to_timespec(wait_until_ms);
+		pthread_cond_timedwait(&scheduler->cond, &scheduler->mutex,
+			&wait_until);
+	}
 }
 
 static void	await_start(t_simulation *simulation)

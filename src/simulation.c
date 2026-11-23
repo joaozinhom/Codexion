@@ -58,8 +58,15 @@ static int	allocate_simulation(t_simulation *simulation, int count)
 	simulation->programmers = malloc(sizeof(t_programmer) * count);
 	simulation->dongles = malloc(sizeof(t_dongle) * count);
 	simulation->scheduler.heap = malloc(sizeof(t_request) * count);
-	return (simulation->programmers != NULL && simulation->dongles != NULL
-		&& simulation->scheduler.heap != NULL);
+	if (!simulation->programmers || !simulation->dongles
+		|| !simulation->scheduler.heap)
+	{
+		free(simulation->programmers);
+		free(simulation->dongles);
+		free(simulation->scheduler.heap);
+		return (0);
+	}
+	return (1);
 }
 
 static void	init_sync_objects(t_simulation *simulation)
