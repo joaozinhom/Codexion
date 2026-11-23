@@ -1,3 +1,15 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   burnout.c                                          :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: joamoren <joamoren@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/11/09 12:00:00 by joamoren          #+#    #+#             */
+/*   Updated: 2026/11/22 15:00:00 by joamoren         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 //the watchdog: one thread that only observes. it tracks each programmer's
 //distance to burnout (last_compile_start + time_to_burnout), sleeps until
 //the nearest deadline, and pulls the kill switch when it passes or when
@@ -65,32 +77,39 @@ static void	stop_after_burnout(t_simulation *simulation,
 	simulation_signal_stop(simulation);
 }
 
+static int	monitor_step(t_simulation *simulation)
+{
+	int				programmer_index;
+	long			deadline;
+	struct timespec	wait_until;
+
+	if (stop_if_all_finished(simulation))
+		return (1);
+	programmer_index = find_next_deadline(simulation, &deadline);
+	if (programmer_index < 0)
+		return (0);
+	if (current_time_ms() >= deadline)
+	{
+		stop_after_burnout(simulation, programmer_index, deadline);
+		return (1);
+	}
+	wait_until = milliseconds_to_timespec(deadline);
+	pthread_cond_timedwait(&simulation->state_changed,
+		&simulation->state_mutex, &wait_until);
+	return (0);
+}
+
 void	*monitor_burnout(void *context)
 {
 	t_simulation	*simulation;
-	struct timespec	wait_until;
-	long			deadline;
-	int				programmer_index;
 
 	simulation = context;
 	pthread_mutex_lock(&simulation->state_mutex);
 	while (!simulation->started && !simulation->stopped)
 		pthread_cond_wait(&simulation->state_changed,
 			&simulation->state_mutex);
-	while (!simulation->stopped)
-	{
-		if (stop_if_all_finished(simulation))
-			break ;
-		programmer_index = find_next_deadline(simulation, &deadline);
-		if (programmer_index >= 0 && current_time_ms() >= deadline)
-			stop_after_burnout(simulation, programmer_index, deadline);
-		else if (programmer_index >= 0)
-		{
-			wait_until = milliseconds_to_timespec(deadline);
-			pthread_cond_timedwait(&simulation->state_changed,
-				&simulation->state_mutex, &wait_until);
-		}
-	}
+	while (!simulation->stopped && !monitor_step(simulation))
+		;
 	pthread_mutex_unlock(&simulation->state_mutex);
 	return (NULL);
 }

@@ -1,3 +1,15 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   mutex.c                                            :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: joamoren <joamoren@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/11/09 12:00:00 by joamoren          #+#    #+#             */
+/*   Updated: 2026/11/22 15:00:00 by joamoren         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 //the waiting primitives: a coder sleeps on his own wait_cond until the
 //scheduler grants the dongles, and every thread crosses the start barrier
 //before acting, so all timelines share the same t=0

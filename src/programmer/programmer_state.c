@@ -1,3 +1,15 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   programmer_state.c                                 :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: joamoren <joamoren@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/11/09 12:00:00 by joamoren          #+#    #+#             */
+/*   Updated: 2026/11/22 15:00:00 by joamoren         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 //one writer per piece of state: only these functions mutate a programmer's
 //shared fields, always under state_mutex, so observers (the watchdog, the
 //scheduler) always read a consistent value
@@ -41,7 +53,8 @@ int	compiles_done(t_simulation *simulation, t_programmer *programmer)
 	return (completed);
 }
 
-void	log_event(t_simulation *simulation, int programmer_id, const char *event)
+void	log_event(t_simulation *simulation, int programmer_id,
+		const char *event)
 {
 	pthread_mutex_lock(&simulation->log_mutex);
 	printf("%ld %d %s\n", current_time_ms() - simulation->start_time_ms,

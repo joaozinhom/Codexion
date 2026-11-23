@@ -1,3 +1,15 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   dongles.c                                          :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: joamoren <joamoren@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/11/09 12:00:00 by joamoren          #+#    #+#             */
+/*   Updated: 2026/11/22 15:00:00 by joamoren         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 //the dongle is a passive shared resource: releasing resets in_use and arms
 //the cooldown timestamp, then wakes the scheduler so the next request can
 //be tried

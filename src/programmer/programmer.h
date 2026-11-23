@@ -1,11 +1,21 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   programmer.h                                       :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: joamoren <joamoren@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/11/09 12:00:00 by joamoren          #+#    #+#             */
+/*   Updated: 2026/11/22 15:00:00 by joamoren         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #ifndef PROGRAMMER_H
 # define PROGRAMMER_H
 
 # include <pthread.h>
 
-struct	s_arguments;
-
-typedef struct s_arguments	t_arguments;
+typedef struct s_arguments		t_arguments;
 
 enum e_programmer_state
 {
@@ -78,9 +88,10 @@ struct s_simulation
 	int					burnout_programmer_id;
 };
 
-typedef struct s_simulation	t_simulation;
+typedef struct s_simulation		t_simulation;
 
-int		simulation_init(t_simulation *simulation, const t_arguments *arguments);
+int		simulation_init(t_simulation *simulation,
+			const t_arguments *arguments);
 void	simulation_run(t_simulation *simulation);
 void	simulation_destroy(t_simulation *simulation);
 void	simulation_signal_stop(t_simulation *simulation);
@@ -96,11 +107,13 @@ void	release_dongles(t_simulation *simulation, t_programmer *programmer);
 void	coder_wait_start(t_simulation *simulation);
 int		wait_for_grant(t_programmer *programmer);
 
-void	set_programmer_state(t_simulation *simulation, t_programmer *programmer,
-			t_programmer_state state);
-void	set_compile_started(t_simulation *simulation, t_programmer *programmer);
+void	set_programmer_state(t_simulation *simulation,
+			t_programmer *programmer, t_programmer_state state);
+void	set_compile_started(t_simulation *simulation,
+			t_programmer *programmer);
 void	complete_compile(t_simulation *simulation, t_programmer *programmer);
 int		compiles_done(t_simulation *simulation, t_programmer *programmer);
-void	log_event(t_simulation *simulation, int programmer_id, const char *event);
+void	log_event(t_simulation *simulation, int programmer_id,
+			const char *event);
 
 #endif
