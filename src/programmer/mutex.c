@@ -10,10 +10,6 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-//the waiting primitives: a coder sleeps on his own wait_cond until the
-//scheduler grants the dongles, and every thread crosses the start barrier
-//before acting, so all timelines share the same t=0
-
 #include "../codexion.h"
 #include "programmer.h"
 

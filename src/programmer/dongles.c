@@ -10,10 +10,6 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-//the dongle is a passive shared resource: releasing resets in_use and arms
-//the cooldown timestamp, then wakes the scheduler so the next request can
-//be tried
-
 #include "../codexion.h"
 #include "programmer.h"
 

@@ -10,19 +10,20 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-//work-conserving arbitration: when the top-priority request cannot be
-//served, the scheduler scans the queue for the most priority request whose
-//dongles are free and past cooldown, instead of stalling everyone
-
 #include <limits.h>
 #include "../codexion.h"
 #include "scheduler.h"
+#include "../utils/utils.h"
 
-static int	is_grantable(t_dongle *left, t_dongle *right, long now,
+static int	is_grantable(t_programmer *programmer, long now,
 		long *wait_until_ms)
 {
-	int	grantable;
+	t_dongle	*left;
+	t_dongle	*right;
+	int			grantable;
 
+	left = programmer->left_dongle;
+	right = programmer->right_dongle;
 	if (left == right)
 		return (0);
 	pthread_mutex_lock(&left->mutex);
@@ -53,11 +54,10 @@ static int	find_grantable(t_scheduler *scheduler,
 
 	i = 0;
 	best = -1;
-	while (i < scheduler->size)
+	while (i < scheduler->size && (scheduler->edf_mode || i == 0))
 	{
 		index = scheduler->heap[i].programmer_index;
-		if (is_grantable(programmers[index].left_dongle,
-				programmers[index].right_dongle, current_time_ms(),
+		if (is_grantable(&programmers[index], current_time_ms(),
 				wait_until_ms)
 			&& (best < 0 || request_earlier(scheduler, scheduler->heap[i],
 					scheduler->heap[best])))
@@ -67,22 +67,37 @@ static int	find_grantable(t_scheduler *scheduler,
 	return (best);
 }
 
-static void	notify_grant(t_programmer *programmer)
+static void	wait_for_request(t_scheduler *scheduler, long wait_until_ms)
 {
-	pthread_mutex_lock(&programmer->wait_mutex);
-	programmer->granted = 1;
-	pthread_cond_signal(&programmer->wait_cond);
-	pthread_mutex_unlock(&programmer->wait_mutex);
+	struct timespec	wait_until;
+
+	if (wait_until_ms == LONG_MAX)
+		pthread_cond_wait(&scheduler->cond, &scheduler->mutex);
+	else
+	{
+		wait_until = milliseconds_to_timespec(wait_until_ms);
+		pthread_cond_timedwait(&scheduler->cond, &scheduler->mutex,
+			&wait_until);
+	}
 }
 
-static void	mark_in_use(t_programmer *programmer)
+static void	grant_request(t_simulation *simulation, int index)
 {
+	t_programmer	*programmer;
+
+	programmer = &simulation->programmers[
+		simulation->scheduler.heap[index].programmer_index];
 	pthread_mutex_lock(&programmer->left_dongle->mutex);
 	pthread_mutex_lock(&programmer->right_dongle->mutex);
 	programmer->left_dongle->in_use = 1;
 	programmer->right_dongle->in_use = 1;
 	pthread_mutex_unlock(&programmer->right_dongle->mutex);
 	pthread_mutex_unlock(&programmer->left_dongle->mutex);
+	pthread_mutex_lock(&programmer->wait_mutex);
+	programmer->granted = 1;
+	pthread_cond_signal(&programmer->wait_cond);
+	pthread_mutex_unlock(&programmer->wait_mutex);
+	heap_remove(&simulation->scheduler, index);
 }
 
 void	scheduler_step(t_simulation *simulation)
@@ -93,21 +108,15 @@ void	scheduler_step(t_simulation *simulation)
 
 	scheduler = &simulation->scheduler;
 	if (scheduler->size == 0)
-	{
 		pthread_cond_wait(&scheduler->cond, &scheduler->mutex);
-		return ;
-	}
-	wait_until_ms = LONG_MAX;
-	best = find_grantable(scheduler, simulation->programmers,
-			&wait_until_ms);
-	if (best < 0)
+	else
 	{
-		wait_for_slot(scheduler, wait_until_ms);
-		return ;
+		wait_until_ms = LONG_MAX;
+		best = find_grantable(scheduler, simulation->programmers,
+				&wait_until_ms);
+		if (best < 0)
+			wait_for_request(scheduler, wait_until_ms);
+		else
+			grant_request(simulation, best);
 	}
-	mark_in_use(&simulation->programmers[
-		scheduler->heap[best].programmer_index]);
-	notify_grant(&simulation->programmers[
-		scheduler->heap[best].programmer_index]);
-	heap_remove(scheduler, best);
 }

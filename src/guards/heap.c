@@ -10,9 +10,6 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-//the priority queue: a binary heap. fifo orders by arrival seq, edf by
-//frozen deadline with seq as the deterministic tie-breaker
-
 #include "../programmer/programmer.h"
 #include "scheduler.h"
 

@@ -85,7 +85,6 @@ struct s_simulation
 	long				start_time_ms;
 	int					started;
 	int					stopped;
-	int					burnout_programmer_id;
 };
 
 typedef struct s_simulation		t_simulation;
@@ -111,7 +110,7 @@ void	set_programmer_state(t_simulation *simulation,
 			t_programmer *programmer, t_programmer_state state);
 void	set_compile_started(t_simulation *simulation,
 			t_programmer *programmer);
-void	complete_compile(t_simulation *simulation, t_programmer *programmer);
+int		complete_compile(t_simulation *simulation, t_programmer *programmer);
 int		compiles_done(t_simulation *simulation, t_programmer *programmer);
 void	log_event(t_simulation *simulation, int programmer_id,
 			const char *event);

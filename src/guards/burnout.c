@@ -10,11 +10,6 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-//the watchdog: one thread that only observes. it tracks each programmer's
-//distance to burnout (last_compile_start + time_to_burnout), sleeps until
-//the nearest deadline, and pulls the kill switch when it passes or when
-//everyone reached number_of_compiles_required
-
 #include <limits.h>
 #include "../codexion.h"
 #include "../programmer/programmer.h"
@@ -66,20 +61,16 @@ static int	find_next_deadline(t_simulation *simulation, long *deadline)
 static void	stop_after_burnout(t_simulation *simulation,
 		int programmer_index, long deadline)
 {
+	int		programmer_id;
+
 	simulation->stopped = 1;
-	simulation->burnout_programmer_id
-		= simulation->programmers[programmer_index].id;
+	programmer_id = simulation->programmers[programmer_index].id;
 	pthread_mutex_lock(&simulation->log_mutex);
 	printf("%ld %d burned out\n", deadline - simulation->start_time_ms,
-		simulation->burnout_programmer_id);
+		programmer_id);
 	pthread_mutex_unlock(&simulation->log_mutex);
 	simulation_signal_stop(simulation);
 }
-
-//burn only when strictly past the deadline: a coder whose compile starts
-//exactly at last_compile_start + time_to_burnout is still within budget.
-//the monitor re-arms its wait for deadline + 1 so a grant landing on the
-//deadline always gets evaluated before the verdict
 
 static int	monitor_step(t_simulation *simulation)
 {

@@ -10,12 +10,11 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-//one writer per piece of state: only these functions mutate a programmer's
-//shared fields, always under state_mutex, so observers (the watchdog, the
-//scheduler) always read a consistent value
-
 #include "../codexion.h"
 #include "programmer.h"
+#include "../utils/utils.h"
+
+/* state_mutex must be acquired before log_mutex when both are needed. */
 
 void	set_programmer_state(t_simulation *simulation,
 		t_programmer *programmer, t_programmer_state state)
@@ -35,12 +34,19 @@ void	set_compile_started(t_simulation *simulation, t_programmer *programmer)
 	pthread_mutex_unlock(&simulation->state_mutex);
 }
 
-void	complete_compile(t_simulation *simulation, t_programmer *programmer)
+int	complete_compile(t_simulation *simulation, t_programmer *programmer)
 {
+	int	completed;
+
 	pthread_mutex_lock(&simulation->state_mutex);
-	programmer->compiles_completed++;
-	pthread_cond_broadcast(&simulation->state_changed);
+	completed = !simulation->stopped;
+	if (completed)
+	{
+		programmer->compiles_completed++;
+		pthread_cond_broadcast(&simulation->state_changed);
+	}
 	pthread_mutex_unlock(&simulation->state_mutex);
+	return (completed);
 }
 
 int	compiles_done(t_simulation *simulation, t_programmer *programmer)

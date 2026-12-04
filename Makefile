@@ -1,7 +1,7 @@
 NAME		= codexion
 
 CC			= cc
-CFLAGS		= -Wall -Wextra -Werror -pthread
+CFLAGS		= -Wall -Wextra -Werror -pthread -MMD -MP
 INCLUDES	= -Isrc -Isrc/programmer -Isrc/utils
 
 SRCS		= src/codexion.c \
@@ -19,6 +19,7 @@ SRCS		= src/codexion.c \
 			  src/utils/utils.c
 
 OBJS		= $(SRCS:.c=.o)
+DEPS		= $(OBJS:.o=.d)
 
 all: $(NAME)
 
@@ -28,8 +29,10 @@ $(NAME): $(OBJS)
 %.o: %.c
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
+-include $(DEPS)
+
 clean:
-	rm -f $(OBJS)
+	rm -f $(OBJS) $(DEPS)
 
 fclean: clean
 	rm -f $(NAME)

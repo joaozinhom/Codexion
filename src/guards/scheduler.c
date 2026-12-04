@@ -10,9 +10,6 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-//the scheduler thread owns the request heap and grants both dongles
-//atomically per request, in priority order
-
 #include <limits.h>
 #include "../codexion.h"
 #include "scheduler.h"

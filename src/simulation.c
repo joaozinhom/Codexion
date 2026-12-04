@@ -83,7 +83,6 @@ int	simulation_init(t_simulation *simulation, const t_arguments *arguments)
 	simulation->arguments = arguments;
 	simulation->started = 0;
 	simulation->stopped = 0;
-	simulation->burnout_programmer_id = 0;
 	simulation->start_time_ms = 0;
 	simulation->scheduler.size = 0;
 	simulation->scheduler.capacity = arguments->number_of_coders;

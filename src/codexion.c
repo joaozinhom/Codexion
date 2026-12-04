@@ -43,6 +43,9 @@ static int	parse_arguments(struct s_arguments *args, char **argv)
 	if (values[0] == 0)
 		return (fprintf(stderr,
 				"number_of_coders must be greater than 0\n"), 0);
+	if (values[5] == 0)
+		return (fprintf(stderr,
+				"number_of_compiles_required must be at least 1\n"), 0);
 	if (strcmp(argv[8], "fifo") != 0 && strcmp(argv[8], "edf") != 0)
 		return (fprintf(stderr, "scheduler must be fifo or edf\n"), 0);
 	set_arguments(args, values, argv[8]);
