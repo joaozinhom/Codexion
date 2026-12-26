@@ -59,15 +59,16 @@ static int	find_next_deadline(t_simulation *simulation, long *deadline)
 }
 
 static void	stop_after_burnout(t_simulation *simulation,
-		int programmer_index, long deadline)
+		int programmer_index)
 {
 	int		programmer_id;
+	long	now;
 
 	simulation->stopped = 1;
 	programmer_id = simulation->programmers[programmer_index].id;
+	now = current_time_ms() - simulation->start_time_ms;
 	pthread_mutex_lock(&simulation->log_mutex);
-	printf("%ld %d burned out\n", deadline - simulation->start_time_ms,
-		programmer_id);
+	printf("%ld %d burned out\n", now, programmer_id);
 	pthread_mutex_unlock(&simulation->log_mutex);
 	simulation_signal_stop(simulation);
 }
@@ -85,7 +86,7 @@ static int	monitor_step(t_simulation *simulation)
 		return (0);
 	if (current_time_ms() > deadline)
 	{
-		stop_after_burnout(simulation, programmer_index, deadline);
+		stop_after_burnout(simulation, programmer_index);
 		return (1);
 	}
 	wait_until = milliseconds_to_timespec(deadline + 1);

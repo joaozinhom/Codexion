@@ -13,17 +13,6 @@
 #include "../programmer/programmer.h"
 #include "scheduler.h"
 
-int	request_earlier(t_scheduler *scheduler, t_request a, t_request b)
-{
-	if (scheduler->edf_mode)
-	{
-		if (a.deadline_ms != b.deadline_ms)
-			return (a.deadline_ms < b.deadline_ms);
-		return (a.seq < b.seq);
-	}
-	return (a.seq < b.seq);
-}
-
 static void	heap_sift_up(t_scheduler *scheduler, int i, t_request request)
 {
 	int	parent;
@@ -31,7 +20,7 @@ static void	heap_sift_up(t_scheduler *scheduler, int i, t_request request)
 	while (i > 0)
 	{
 		parent = (i - 1) / 2;
-		if (!request_earlier(scheduler, request, scheduler->heap[parent]))
+		if (!request_has_priority(scheduler, request, scheduler->heap[parent]))
 			break ;
 		scheduler->heap[i] = scheduler->heap[parent];
 		i = parent;
@@ -46,10 +35,10 @@ static void	heap_sift_down(t_scheduler *scheduler, int i, t_request request)
 	while (2 * i + 1 < scheduler->size)
 	{
 		child = 2 * i + 1;
-		if (child + 1 < scheduler->size && request_earlier(scheduler,
+		if (child + 1 < scheduler->size && request_has_priority(scheduler,
 				scheduler->heap[child + 1], scheduler->heap[child]))
 			child++;
-		if (!request_earlier(scheduler, scheduler->heap[child], request))
+		if (!request_has_priority(scheduler, scheduler->heap[child], request))
 			break ;
 		scheduler->heap[i] = scheduler->heap[child];
 		i = child;
@@ -69,7 +58,7 @@ void	heap_remove(t_scheduler *scheduler, int index)
 	moved = scheduler->heap[--scheduler->size];
 	if (index >= scheduler->size)
 		return ;
-	if (index > 0 && request_earlier(scheduler, moved,
+	if (index > 0 && request_has_priority(scheduler, moved,
 			scheduler->heap[(index - 1) / 2]))
 		heap_sift_up(scheduler, index, moved);
 	else

@@ -26,8 +26,7 @@ static int	is_grantable(t_programmer *programmer, long now,
 	right = programmer->right_dongle;
 	if (left == right)
 		return (0);
-	pthread_mutex_lock(&left->mutex);
-	pthread_mutex_lock(&right->mutex);
+	lock_dongle_pair(left, right);
 	grantable = !left->in_use && !right->in_use
 		&& now >= left->cooldown_deadline_ms
 		&& now >= right->cooldown_deadline_ms;
@@ -40,8 +39,7 @@ static int	is_grantable(t_programmer *programmer, long now,
 			&& right->cooldown_deadline_ms < *wait_until_ms)
 			*wait_until_ms = right->cooldown_deadline_ms;
 	}
-	pthread_mutex_unlock(&right->mutex);
-	pthread_mutex_unlock(&left->mutex);
+	unlock_dongle_pair(left, right);
 	return (grantable);
 }
 
@@ -59,7 +57,7 @@ static int	find_grantable(t_scheduler *scheduler,
 		index = scheduler->heap[i].programmer_index;
 		if (is_grantable(&programmers[index], current_time_ms(),
 				wait_until_ms)
-			&& (best < 0 || request_earlier(scheduler, scheduler->heap[i],
+			&& (best < 0 || request_has_priority(scheduler, scheduler->heap[i],
 					scheduler->heap[best])))
 			best = i;
 		i++;
@@ -87,12 +85,10 @@ static void	grant_request(t_simulation *simulation, int index)
 
 	programmer = &simulation->programmers[
 		simulation->scheduler.heap[index].programmer_index];
-	pthread_mutex_lock(&programmer->left_dongle->mutex);
-	pthread_mutex_lock(&programmer->right_dongle->mutex);
+	lock_dongle_pair(programmer->left_dongle, programmer->right_dongle);
 	programmer->left_dongle->in_use = 1;
 	programmer->right_dongle->in_use = 1;
-	pthread_mutex_unlock(&programmer->right_dongle->mutex);
-	pthread_mutex_unlock(&programmer->left_dongle->mutex);
+	unlock_dongle_pair(programmer->left_dongle, programmer->right_dongle);
 	pthread_mutex_lock(&programmer->wait_mutex);
 	programmer->granted = 1;
 	pthread_cond_signal(&programmer->wait_cond);

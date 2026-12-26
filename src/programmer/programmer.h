@@ -102,13 +102,15 @@ void	*monitor_burnout(void *context);
 
 void	request_dongles(t_simulation *simulation, int programmer_index);
 void	release_dongles(t_simulation *simulation, t_programmer *programmer);
+void	lock_dongle_pair(t_dongle *left, t_dongle *right);
+void	unlock_dongle_pair(t_dongle *left, t_dongle *right);
 
 void	coder_wait_start(t_simulation *simulation);
 int		wait_for_grant(t_programmer *programmer);
 
 void	set_programmer_state(t_simulation *simulation,
 			t_programmer *programmer, t_programmer_state state);
-void	set_compile_started(t_simulation *simulation,
+int		log_compile_start(t_simulation *simulation,
 			t_programmer *programmer);
 int		complete_compile(t_simulation *simulation, t_programmer *programmer);
 int		compiles_done(t_simulation *simulation, t_programmer *programmer);

@@ -13,6 +13,30 @@
 #include "../codexion.h"
 #include "programmer.h"
 
+void	lock_dongle_pair(t_dongle *left, t_dongle *right)
+{
+	if (left->id < right->id)
+	{
+		pthread_mutex_lock(&left->mutex);
+		pthread_mutex_lock(&right->mutex);
+		return ;
+	}
+	pthread_mutex_lock(&right->mutex);
+	pthread_mutex_lock(&left->mutex);
+}
+
+void	unlock_dongle_pair(t_dongle *left, t_dongle *right)
+{
+	if (left->id < right->id)
+	{
+		pthread_mutex_unlock(&right->mutex);
+		pthread_mutex_unlock(&left->mutex);
+		return ;
+	}
+	pthread_mutex_unlock(&left->mutex);
+	pthread_mutex_unlock(&right->mutex);
+}
+
 static void	release_one(t_dongle *dongle, long cooldown_deadline_ms)
 {
 	pthread_mutex_lock(&dongle->mutex);

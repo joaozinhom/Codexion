@@ -17,7 +17,7 @@
 
 void	heap_push(t_scheduler *scheduler, t_request request);
 void	heap_remove(t_scheduler *scheduler, int index);
-int		request_earlier(t_scheduler *scheduler, t_request a, t_request b);
+int		request_has_priority(t_scheduler *scheduler, t_request a, t_request b);
 void	scheduler_step(t_simulation *simulation);
 
 #endif

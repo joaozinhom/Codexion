@@ -40,12 +40,12 @@ Example:
 
 ```
 0 1 has taken a dongle
-5 1 has taken a dongle
-6 1 is compiling
-207 1 is debugging
-407 1 is refactoring
+0 1 has taken a dongle
+0 1 is compiling
+200 1 is debugging
+400 1 is refactoring
 ...
-443 2 burned out
+1451 4 is debugging
 ```
 
 ## Blocking cases handled

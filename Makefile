@@ -10,6 +10,7 @@ SRCS		= src/codexion.c \
 			  src/simulation_stop.c \
 			  src/guards/burnout.c \
 			  src/guards/scheduler.c \
+			  src/guards/policy.c \
 			  src/guards/heap.c \
 			  src/guards/grant.c \
 			  src/programmer/routine.c \

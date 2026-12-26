@@ -25,13 +25,29 @@ void	set_programmer_state(t_simulation *simulation,
 	pthread_mutex_unlock(&simulation->state_mutex);
 }
 
-void	set_compile_started(t_simulation *simulation, t_programmer *programmer)
+int	log_compile_start(t_simulation *simulation, t_programmer *programmer)
 {
+	long	now;
+	long	elapsed;
+
 	pthread_mutex_lock(&simulation->state_mutex);
-	programmer->last_compile_start_ms = current_time_ms();
+	if (simulation->stopped)
+	{
+		pthread_mutex_unlock(&simulation->state_mutex);
+		return (0);
+	}
+	now = current_time_ms();
+	elapsed = now - simulation->start_time_ms;
+	programmer->last_compile_start_ms = now;
 	programmer->state = PROGRAMMER_COMPILING;
 	pthread_cond_broadcast(&simulation->state_changed);
+	pthread_mutex_lock(&simulation->log_mutex);
+	printf("%ld %d has taken a dongle\n", elapsed, programmer->id);
+	printf("%ld %d has taken a dongle\n", elapsed, programmer->id);
+	printf("%ld %d is compiling\n", elapsed, programmer->id);
+	pthread_mutex_unlock(&simulation->log_mutex);
 	pthread_mutex_unlock(&simulation->state_mutex);
+	return (1);
 }
 
 int	complete_compile(t_simulation *simulation, t_programmer *programmer)
